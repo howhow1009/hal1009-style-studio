@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const {groups, items} = window.SuiyuePackIndex;
+  const {groups, items} = window.HalStudioPackIndex;
   const groupsInUse = new Map();
   const previewURLs = new Map();
   const pending = new WeakMap();
@@ -36,7 +36,7 @@
       if (id) { load(image, id); pending.delete(image) }
     }
   }, {rootMargin:'180px'});
-  window.SuiyueImages = {
+  window.HalStudioImages = {
     load,
     reset(){watcher.disconnect()},
     observe(image,id,eager) {

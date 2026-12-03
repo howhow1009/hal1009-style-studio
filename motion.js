@@ -1,4 +1,4 @@
-/* Original motion studies for the Suiyue visual archive. All shapes and timelines
+/* Original motion studies for the personal visual archive. All shapes and timelines
    below are drawn locally; nothing is embedded from an upstream catalogue. */
 (() => {
   "use strict";
@@ -240,7 +240,7 @@
       text(c,active,232,137+128*(1-smooth(u*4)),84,p[1]);rect(c,89,196,302*u,7,p[2]);c.restore();return
     }
     if(k==='text-mask'){c.save();c.font='900 105px "PingFang TC",sans-serif';c.textAlign='center';c.textBaseline='middle';
-      let g=c.createLinearGradient(125+50*sin(a),0,346+50*sin(a),0);for(let i=0;i<=8;i++)g.addColorStop(i/8,p[1+i%3]);c.fillStyle=g;c.fillText('歲悅',240,140);c.restore();return}
+      let g=c.createLinearGradient(125+50*sin(a),0,346+50*sin(a),0);for(let i=0;i<=8;i++)g.addColorStop(i/8,p[1+i%3]);c.fillStyle=g;c.fillText('白告',240,140);c.restore();return}
     if(k==='text-scramble'){let idx=floor(t*14),chars='春日山光雲映晴心';let st=Array.from(s,(ch,i)=>t>(i+1)*.23?ch:chars[(i+idx)%chars.length]).join('');text(c,st,240,140,72,p[1]);for(let i=0;i<3;i++){const active=t<(i+1)*.23;rect(c,138+i*73,193,53,active?4:2,active?p[2]:p[3])}return}
     if(k==='variable-font-animation'){drawIn(c,240,140,0,.65+.55*wave(t),1,()=>text(c,'相伴',0,0,83,p[1],floor(300+600*wave(t))));return}
     Array.from('與你一起').forEach((ch,i)=>{let phase=(i-1.5)*.54;let path=k==='text-on-a-path';const x=path?240+104*sin(phase+.42*sin(a)):105+i*90;const y=path?204-76*cos(phase+.42*sin(a)):140+28*sin(a+i*.9);drawIn(c,x,y,path?phase*.54+.2*sin(a):0,1,1,()=>text(c,ch,0,0,54,p[i===2?2:1]))})
@@ -322,7 +322,7 @@
   }
   const mgTypes=['flat','line-draw','isometric','render','cel-character','cut-paper','ink-liquid','shape-morph','bauhaus','synthwave','','aurora','','','','','','captions','sticker','pixel','','hud'];
   const imageCache=new Map();
-  function posterFor(id){if(!imageCache.has(id)){const im=new Image();im.decoding='async';window.SuiyueImages.load(im,id);imageCache.set(id,im)}return imageCache.get(id)}
+  function posterFor(id){if(!imageCache.has(id)){const im=new Image();im.decoding='async';window.HalStudioImages.load(im,id);imageCache.set(id,im)}return imageCache.get(id)}
   function lemo(c,id,t,p,im){
     const k=id.slice(5),a=t*TAU,s=sin(a),u=wave(t),is=(re)=>re.test(k);
     if(k==='living-screencast'){feature(c,'pixel',t,p);rect(c,36,37,101,4,'#eecc86');rect(c,36,49,74,3,'#a3c8b0');return}
@@ -379,7 +379,7 @@
     if(id.startsWith('motion-style-'))return feature(c,id.slice(13),t,p);
     if(id.startsWith('mg-'))return feature(c,mgTypes[Number(id.slice(3,5))-1],t,p);
     if(/^motion-camera2?-/.test(id))return camera(c,id.replace(/^motion-camera2?-/,'') ,t,p);
-    if(/^motion-(ui|lp[23]?)-/.test(id)&&typeof window.SuiyueUI==='function'){k=id.replace(/^motion-(ui|lp[23]?)-/,'');window.SuiyueUI(c,k,t,p);return}
+    if(/^motion-(ui|lp[23]?)-/.test(id)&&typeof window.HalStudioUI==='function'){k=id.replace(/^motion-(ui|lp[23]?)-/,'');window.HalStudioUI(c,k,t,p);return}
     k=id.replace(/^motion-motion2?-/,'');
     if(/^(text-|typewriter|count-up|kinetic-typography|wave-text|variable-font)/.test(k))return letterScene(c,k,t,p);
     if(k==='particles')return field(c,t,p,k);
@@ -425,5 +425,5 @@
     watch.observe(host);sizing.observe(host);paint(it);schedule();
     return {pause(){it.paused=true},play(){it.manual=true;it.paused=false;schedule()},destroy:dispose};
   }
-  window.SuiyueMotion={mount};
+  window.HalStudioMotion={mount};
 })();

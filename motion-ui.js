@@ -1,11 +1,11 @@
-/* Original, time-driven interface studies for the Suiyue catalogue. */
+/* Original, time-driven interface studies for the personal drawing studio. */
 (() => {
   'use strict';
   const TAU=Math.PI*2, S=Math.sin, C=Math.cos, min=Math.min,max=Math.max;
   const cap=n=>max(0,min(n,1)), smooth=n=>{n=cap(n);return n*n*(3-2*n)};
   const ease=(n,a,b)=>smooth((n-a)/(b-a)), fraction=n=>n-Math.floor(n);
   const mix=(a,b,n)=>a+(b-a)*n;
-  window.SuiyueUI=function (ctx,key,t,palette) {
+  window.HalStudioUI=function (ctx,key,t,palette) {
     const [bg,ink,accent,second,cream]=palette, white='#fffaf2', muted='#cbd0c7', green='#267955',red='#a63a3a';
     const q=ease(t,.12,.35)*(1-ease(t,.74,.96)), phase=TAU*t, wave=.5-.5*C(phase);
     const idx=Math.min(2,Math.floor(t*3)), p=ease(t,.13,.76);
@@ -46,7 +46,7 @@
     function photoRow(y,j){tinyCard(64,y,96,65,j);word(['河畔步道','山間日記','午後庭院'][j%3],175,y+20,17);noteRows(175,y+30,157,1);}
     function gradient(x1,y1,x2,y2,stops){let g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(([offset,col])=>g.addColorStop(offset,col));return g;}
     function constellation(x,y,radio=0){for(let k=0;k<8;k++){let theta=k*TAU/8;dot(x+C(theta)*(15+radio*48),y+S(theta)*(15+radio*48),3*(1-radio),k%2?second:accent);}}
-    function topBar(y=50,h=36){box(37,y,406,h,ink);word('歲悅選集',61,y+h/2,16,white);line([374,y+h/2-3],[404,y+h/2-3],white,2);line([374,y+h/2+4],[397,y+h/2+4],white,2);}
+    function topBar(y=50,h=36){box(37,y,406,h,ink);word('白告選集',61,y+h/2,16,white);line([374,y+h/2-3],[404,y+h/2-3],white,2);line([374,y+h/2+4],[397,y+h/2+4],white,2);}
     function bodySlides(off=0){for(let i=-1;i<5;i++){let j=(i+9)%3;photoRow(80+i*77-off,j);}}
     function movingPath(u){return [240+128*S(TAU*u),153+40*S(2*TAU*u+.4)];}
     function fieldText(s){box(90,96,300,60,'#e4e7e0',12);box(92,98,296,56,white,10);word(s,109,126,19);}
@@ -117,13 +117,13 @@
       case 'scrollspy':for(let i=0;i<3;i++){word(['起點','途中','終點'][i],72,97+i*42,17,i===idx?accent:muted);if(i===idx)box(57,85+i*42,4,23,accent,2);}clip(159,58,264,183,()=>{for(let i=0;i<4;i++)tinyCard(175,75+i*96-105*p,223,82,i);});break;
       case 'back-to-top-button':{let sc=140*(ease(t,.03,.4)-ease(t,.59,.82));bodySlides(sc);alpha(cap(sc/50),()=>{dot(396,209,19,ink);word('↑',396,210,21,white,'center');});break;}
       case 'zoom-on-scroll':{let z=ease(t,.08,.73);pic(240-(85+118*z),150-(45+56*z),170+236*z,90+112*z,1);alpha(ease(t,.68,.85),()=>word('山的另一面',240,149,30,white,'center'));break;}
-      case '3d-tilt':case 'holographic-card':{let theta=S(phase),foil=key==='holographic-card';ctx.save();ctx.translate(240,148);ctx.transform(1-.11*Math.abs(theta),.12*theta,.07*C(phase),1,0,0);clip(-119,-62,238,124,()=>{box(-119,-62,238,124,ink);if(foil){let grad=gradient(-200+theta*90,-60,200+theta*90,65,[[0,'#decdff'],[.22,'#94dcdd'],[.50,'#f4ca83'],[.69,'#e7a9ce'],[1,'#9ebee5']]);box(-119,-62,238,124,grad);}const x=90*theta;alpha(.26,()=>poly([[x-61,-70],[x-20,-70],[x+63,70],[x+21,70]],white));word('歲悅選集',-92,-18,22,foil?ink:white);word('會員卡',-92,29,14,foil?ink:cream);},12);ctx.restore();break;}
+      case '3d-tilt':case 'holographic-card':{let theta=S(phase),foil=key==='holographic-card';ctx.save();ctx.translate(240,148);ctx.transform(1-.11*Math.abs(theta),.12*theta,.07*C(phase),1,0,0);clip(-119,-62,238,124,()=>{box(-119,-62,238,124,ink);if(foil){let grad=gradient(-200+theta*90,-60,200+theta*90,65,[[0,'#decdff'],[.22,'#94dcdd'],[.50,'#f4ca83'],[.69,'#e7a9ce'],[1,'#9ebee5']]);box(-119,-62,238,124,grad);}const x=90*theta;alpha(.26,()=>poly([[x-61,-70],[x-20,-70],[x+63,70],[x+21,70]],white));word('白告選集',-92,-18,22,foil?ink:white);word('會員卡',-92,29,14,foil?ink:cream);},12);ctx.restore();break;}
       case 'spotlight-hover':{box(84,75,312,146,ink,15);let[x,y]=movingPath(t),g=ctx.createRadialGradient(x,y,1,x,y,100);g.addColorStop(0,accent);g.addColorStop(1,'#ffffff00');clip(84,75,312,146,()=>box(84,75,312,146,g),15);word('此刻靈感',240,145,25,white,'center');cursor(x,y);break;}
       case 'image-swap-on-hover':pic(107,78,266,137,1);alpha(q,()=>pic(107,78,266,137,2));cursor(374-55*q,184);break;
       case 'text-roll-on-hover':{let s='閱讀選集';[...s].forEach((ch,i)=>{let x=135+i*53,f=ease(t,.16+i*.045,.42+i*.045)*(1-ease(t,.72,.95));clip(x-22,116,45,54,()=>{word(ch,x,143-55*f,32,ink,'center');word(ch,x,198-55*f,32,accent,'center');});});break;}
       case 'hover-image-reveal':{let y=83+62*wave;['山居','林間','海岸'].forEach((s,i)=>{word(s,80,88+i*44,22);line([80,110+i*44],[390,110+i*44],muted,1);});photoCard(273+30*S(phase),y+42,.64,idx);cursor(209+30*S(phase),y+12);break;}
       case 'floating-label':fieldText('');box(91,96,298,2,q>.3?accent:muted);box(111,89,67*q,15,white);word('聯絡人',113,125-29*q,17-5*q,q>.5?accent:ink);alpha(q,()=>word('林小姐',113,128,18));break;
-      case 'inline-validation':{const valid=t>.58;fieldText(valid?'小林＠歲悅．台灣':'小林＠');if(valid){dot(109,183,10,green);tick(109,183,.77);word('格式正確',130,183,15,green);}else word('請輸入完整信箱',109,183,15,red);break;}
+      case 'inline-validation':{const valid=t>.58;fieldText(valid?'小林＠畫室．台灣':'小林＠');if(valid){dot(109,183,10,green);tick(109,183,.77);word('格式正確',130,183,15,green);}else word('請輸入完整信箱',109,183,15,red);break;}
       case 'loading-button':{let f=ease(t,.16,.34)*(1-ease(t,.68,.85));let w=164-116*f;box(240-w/2,119,w,48,t>.72?green:ink,24);if(t<.22)word('送出',240,143,17,white,'center');else if(t<.72)ring(240,143,12,white,phase*4);else word('✓　完成',240,143,17,white,'center');break;}
       case 'view-transition':{let f=ease(t,.22,.69);tinyCard(82,92,97,83,0);tinyCard(193,92,97,83,1);pic(304-243*f,92-23*f,96+263*f,58+69*f,2);alpha(f,()=>word('山中一日',62,221,19));break;}
       case 'lightbox':for(let i=0;i<3;i++)tinyCard(65+i*121,105,109,93,i);dim(.78*q);alpha(q,()=>{pic(113-14*q,86-10*q,254+28*q,132+14*q,t>.5?2:0);word('‹',76,149,30,white,'center');word('›',407,149,30,white,'center');});break;
@@ -137,7 +137,7 @@
       case 'image-sequence-on-scroll':{const f=Math.floor(t*36)/36,a=TAU*f;box(168,81,144,132,cream,13);box(211,92,59,115,second,11);oval(240,94,26,6,ink);clip(211,100,59,98,()=>{for(let i=0;i<8;i++){let ph=i*Math.PI/4+a;if(C(ph)>=0)box(239+27*S(ph),100,2+5*C(ph),98,accent);}if(C(a)>0)word('茶',240+18*S(a),148,18,ink,'center');},5);box(125,224,230,5,muted,3);box(125,224,230*f,5,accent,3);break;}
       case 'velocity-skew':{let y=35*S(phase),skew=.155*C(phase);for(let i=-1;i<3;i++)local(()=>{ctx.transform(1,0,skew,1,0,0);tinyCard(-134,-40,268,86,(i+6)%3);},239,104+i*105+y);break;}
       case 'multi-scroll':{let f=ease(t,.13,.40)+ease(t,.57,.83);for(let i=0;i<3;i++){let a=49+(i-f)*201,b=49+(f-i)*201;box(37,a,181,201,[cream,second,ink][i]);word(['晨光','秋林','晴山'][i],127,a+101,27,i===2?white:ink,'center');pic(218,b,225,201,i);}break;}
-      case 'shrinking-header':bodySlides(80*wave);box(37+64*q,49+8*q,406-128*q,54-16*q,q>.48?ink:cream,25*q);word('歲悅選集',66+58*q,76,20-3*q,q>.48?white:ink);break;
+      case 'shrinking-header':bodySlides(80*wave);box(37+64*q,49+8*q,406-128*q,54-16*q,q>.48?ink:cream,25*q);word('白告選集',66+58*q,76,20-3*q,q>.48?white:ink);break;
       case 'reveal-footer':box(37,155,406,95,ink);word('聯絡我們',75,213,23,white);local(()=>{box(37,49,406,201,white);baseContent();},0,-108*q);break;
       case 'cover-flow':{let f=ease(t,.17,.52)+ease(t,.59,.91);for(const j of [0,1,2,3].sort((a,b)=>Math.abs(b-f)-Math.abs(a-f))){let d=j-f,x=240+d*100,scale=1/(1+.33*Math.abs(d)),w=119*scale/(1+.58*Math.abs(d)),h=112*scale;pic(x-w/2,149-h/2,w,h,j);alpha(.12,()=>pic(x-w/2,151+h/2,w,h*.23,j));}break;}
       case 'infinite-canvas':for(let iy=-2;iy<=3;iy++)for(let ix=-2;ix<5;ix++){let x=60+ix*122+48*S(phase),y=65+iy*87+33*C(phase);pic(x,y,108,72,(ix+7*iy+60)%4);}break;

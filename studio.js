@@ -19,9 +19,23 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 function btn(cls,txt,action,ico){const n=el('button',cls);n.type='button';if(ico)n.innerHTML=icon(ico);if(txt)n.append(document.createTextNode(txt));n.onclick=action;return n}
 const views=[['all','全部參考','all'],['style','靜態風格','image'],['motionStyle','動效風格','film'],['motion','循環動效','loop'],['saved','我的收藏','save']];
 const preferred=['study-halftone','motion-style-paper-collage','atlas-cyanotype','study-dispersion','lemo-watercolor','study-type','motion-style-generative-particles','atlas-low-poly','hero-topography','motion-style-clay-stop','lemo-ukiyoe','atlas-film-noir-lighting','gradient-omolon','motion-style-kinetic-type','atlas-risograph','lemo-paper-lantern','atlas-spirograph','mg-03-isometric'];
-const pageSize=24, number=n=>n.toLocaleString('zh-TW'),storageKey='suiyue.studio.favorites.v1';
+const pageSize=24, number=n=>n.toLocaleString('zh-TW'),storageKey='hal.studio.favorites.v1';
 let cards=[],byId=new Map(),filtered=[],animations=[],detailAnim=null,active=null,detailMotion=false,playing=true,timer,modalReturn,view='all',chip='全部',page=1,query='',order='featured';
-let saved;try{const a=JSON.parse(localStorage.getItem(storageKey)||'[]');saved=new Set(Array.isArray(a)?a:[])}catch{saved=new Set()}
+function loadFavorites() {
+  let favorites = new Set();
+  try {
+    const current = localStorage.getItem(storageKey);
+    const raw = current ?? localStorage.getItem('suiyue.studio.favorites.v1');
+    if (raw === null) return favorites;
+    const ids = JSON.parse(raw);
+    if (Array.isArray(ids)) {
+      favorites = new Set(ids.filter(id => typeof id === 'string'));
+      if (current === null) localStorage.setItem(storageKey, JSON.stringify([...favorites]));
+    }
+  } catch { /* In restricted browsers the selection stays in memory. */ }
+  return favorites;
+}
+const saved = loadFavorites();
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),1900)}
 function inView(c,v){if(v==='all')return true;if(v==='saved')return saved.has(c.id);if(v==='motionStyle')return c.motionStyle;return c.kind===v}
 function goTop(){document.querySelector('#catalog').scrollIntoView({block:'start'})}
@@ -31,12 +45,12 @@ function syncFavorites(){nav();document.querySelectorAll('button[data-fav]').for
 function toggleSaved(c){if(saved.has(c.id))saved.delete(c.id);else saved.add(c.id);try{localStorage.setItem(storageKey,JSON.stringify([...saved]))}catch{toast('目前瀏覽器無法儲存收藏')}if(view==='saved')refresh();else syncFavorites()}
 function favButton(c,full=false){const n=btn(full?'save-detail':'fav',full?(saved.has(c.id)?'已收藏':'加入收藏'):'',()=>toggleSaved(c),'save');n.dataset.fav=c.id;n.setAttribute('aria-pressed',saved.has(c.id));n.setAttribute('aria-label',(saved.has(c.id)?'取消收藏':'收藏')+'「'+c.title+'」');return n}
 async function copy(s,msg,trigger){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch{const t=el('textarea');t.value=s;t.style.cssText='position:fixed;left:-10000px';(document.querySelector('dialog[open]')||document.body).append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove();trigger?.focus()}if(ok){toast(msg);if(trigger){const old=trigger.innerHTML;trigger.textContent='已複製';setTimeout(()=>{trigger.innerHTML=old},1400)}}else{window.prompt('請選取並複製以下內容',s)}}
-function media(c,animate,pool,full=false){const p=el('div','preview');if(animate){const host=el('div','art-host');host.setAttribute('role','img');host.setAttribute('aria-label',c.title+'動態示意');p.append(host);pool.push({host,c})}else{const im=el('img');im.loading=full?'eager':'lazy';im.decoding='async';im.alt=c.title+'靜態示意';window.SuiyueImages.observe(im,c.id,full);p.append(im)}if(!full){const tag=el('span','kind');tag.innerHTML=icon(animate?'play':'image')+(animate?'動態':'靜態');p.append(tag)}return p}
-function mount({host,c}){return window.SuiyueMotion.mount(host,c)}
+function media(c,animate,pool,full=false){const p=el('div','preview');if(animate){const host=el('div','art-host');host.setAttribute('role','img');host.setAttribute('aria-label',c.title+'動態示意');p.append(host);pool.push({host,c})}else{const im=el('img');im.loading=full?'eager':'lazy';im.decoding='async';im.alt=c.title+'靜態示意';window.HalStudioImages.observe(im,c.id,full);p.append(im)}if(!full){const tag=el('span','kind');tag.innerHTML=icon(animate?'play':'image')+(animate?'動態':'靜態');p.append(tag)}return p}
+function mount({host,c}){return window.HalStudioMotion.mount(host,c)}
 function cardNode(c,pool){const article=el('article','card');const open=btn('open-card','',()=>show(c));open.setAttribute('aria-label','查看「'+c.title+'」風格詳情');open.append(media(c,c.kind==='motion'||view==='motionStyle',pool));const info=el('div','info');info.append(el('h3','',c.title),el('span','desc',c.description));open.append(info);const foot=el('div','card-foot');const copyButton=btn('copy-small','複製提示詞',e=>copy(c.prompt,'提示詞已複製',e.currentTarget),'copy');foot.append(el('span','card-tag',c.category),copyButton);article.append(open,favButton(c),foot);return article}
 function pagination(total){const p=$('#pages');p.replaceChildren();if(total<=1)return;const go=i=>{page=i;refresh();goTop()};const previous=btn('','',()=>go(page-1),'back');previous.disabled=page===1;previous.setAttribute('aria-label','上一頁');p.append(previous);
  let last=0;for(const i of [...new Set([1,page-1,page,page+1,total])].filter(x=>x>=1&&x<=total).sort((a,b)=>a-b)){if(last&&i>last+1)p.append(el('span','','…'));const b=btn('',String(i),()=>go(i));b.setAttribute('aria-label','第 '+i+' 頁');if(i===page)b.setAttribute('aria-current','page');p.append(b);last=i}const next=btn('','',()=>go(page+1),'next');next.disabled=page===total;next.setAttribute('aria-label','下一頁');p.append(next)}
-function refresh(){window.SuiyueImages.reset();const pool=[];for(const a of animations)a?.destroy();animations=[];nav();const scoped=cards.filter(c=>inView(c,view));const cats=[...new Set(cards.map(c=>c.category))].filter(t=>scoped.some(c=>c.category===t));if(!cats.includes(chip))chip='全部';const chipBar=$('#chips');chipBar.replaceChildren();for(const t of ['全部',...cats]){const b=btn('chip',t,()=>{chip=t;page=1;refresh()});b.setAttribute('aria-pressed',chip===t);chipBar.append(b)}
+function refresh(){window.HalStudioImages.reset();const pool=[];for(const a of animations)a?.destroy();animations=[];nav();const scoped=cards.filter(c=>inView(c,view));const cats=[...new Set(cards.map(c=>c.category))].filter(t=>scoped.some(c=>c.category===t));if(!cats.includes(chip))chip='全部';const chipBar=$('#chips');chipBar.replaceChildren();for(const t of ['全部',...cats]){const b=btn('chip',t,()=>{chip=t;page=1;refresh()});b.setAttribute('aria-pressed',chip===t);chipBar.append(b)}
  const words=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);filtered=scoped.filter(c=>(chip==='全部'||c.category===chip)&&words.every(w=>c.searchText.includes(w)));if(order==='name')filtered.sort((a,b)=>a.title.localeCompare(b.title,'zh-Hant-TW'));
  const max=Math.ceil(filtered.length/pageSize);page=Math.max(1,Math.min(page,max));$('#view-title').textContent=views.find(v=>v[0]===view)[1];$('#view-number').textContent=number(filtered.length);$('#notice').textContent=filtered.length?'':view==='saved'&&!saved.size?'還沒有收藏。點選風格卡上的書籤，即可收藏到此瀏覽器。':'找不到符合的風格。試試其他關鍵字或類別。';$('#grid').replaceChildren(...filtered.slice((page-1)*pageSize,page*pageSize).map(c=>cardNode(c,pool)));animations=pool.map(mount);pagination(max);updateURL()}
 function artControls(c,box){detailAnim?.destroy();detailAnim=null;const pool=[];box.replaceChildren(media(c,detailMotion,pool,true));const tools=el('div','modes');if(c.kind==='style'&&c.motionStyle){for(const [m,t] of [[false,'靜態示意'],[true,'動態示意']]){const b=btn('mode',t,()=>{detailMotion=m;playing=true;artControls(c,box)});b.setAttribute('aria-pressed',m===detailMotion);tools.append(b)}}if(detailMotion){detailAnim=mount(pool[0]);const toggle=btn('mode',playing?'暫停動畫':'播放動畫',()=>{playing=!playing;detailAnim?.[playing?'play':'pause']();toggle.textContent=playing?'暫停動畫':'播放動畫'});if(!playing)detailAnim?.pause();tools.append(toggle)}box.append(tools)}
@@ -51,20 +65,20 @@ function show(c){modalReturn=document.activeElement;active=c;detailMotion=c.kind
  wrap.append(art,body);$('#detail-body').replaceChildren(wrap);if(!d.open)d.showModal();artControls(c,art);d.scrollTop=0;document.body.style.overflow='hidden';updateURL()}
 $('#detail').addEventListener('close',()=>{document.body.style.overflow='';detailAnim?.destroy();detailAnim=null;active=null;updateURL();modalReturn?.focus?.({preventScroll:true})});
 $('#detail').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close()});
-$('#close').onclick=()=>$('#detail').close();$('#q').oninput=e=>{query=e.target.value;page=1;refresh()};$('#sort').onchange=e=>{order=e.target.value;page=1;refresh()};$('#share').onclick=e=>{if(isOffline){toast('分享離線圖鑑時，請將完整網站壓縮檔傳給同仁。');return}copy(new URL('./',location.href).href,'已複製圖鑑網址',e.currentTarget)};$('#explore').onclick=()=>{if(cards.length)show(cards[Math.floor(Math.random()*cards.length)])};document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!$('#detail').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();$('#q').focus()}});
+$('#close').onclick=()=>$('#detail').close();$('#q').oninput=e=>{query=e.target.value;page=1;refresh()};$('#sort').onchange=e=>{order=e.target.value;page=1;refresh()};$('#share').onclick=e=>{if(isOffline){toast('分享離線圖鑑時，請將完整網站壓縮檔傳給對方。');return}copy(new URL('./',location.href).href,'已複製圖鑑網址',e.currentTarget)};$('#explore').onclick=()=>{if(cards.length)show(cards[Math.floor(Math.random()*cards.length)])};document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!$('#detail').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();$('#q').focus()}});
 async function loadCards() {
   if (isOffline) {
     return new Promise((resolve, reject) => {
       const data = document.createElement('script');
-      data.onload = () => Array.isArray(window.SuiyueOfflineCards)
-        ? resolve(window.SuiyueOfflineCards)
+      data.onload = () => Array.isArray(window.HalStudioOfflineCards)
+        ? resolve(window.HalStudioOfflineCards)
         : reject(new Error('離線資料格式錯誤'));
       data.onerror = () => reject(new Error('找不到離線資料'));
       data.src = 'offline-data.js';
       document.head.append(data);
     });
   }
-  const response = await fetch('cards.json?v=nosrc1');
+  const response = await fetch('cards.json?v=4aeae641b32a');
   if (!response.ok) throw new Error('無法載入資料');
   return response.json();
 }
