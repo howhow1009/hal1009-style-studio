@@ -64,7 +64,7 @@ async function loadCards() {
       document.head.append(data);
     });
   }
-  const response = await fetch('cards.json');
+  const response = await fetch('cards.json?v=nosrc1');
   if (!response.ok) throw new Error('無法載入資料');
   return response.json();
 }
